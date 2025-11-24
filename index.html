@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quote Board — Verde</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --board-green: #617357;
+      --accent: rgba(255,255,255,0.9);
+      --muted: rgba(255,255,255,0.75);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Merriweather", Georgia, serif;
+      background: var(--board-green);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* Board cu padding mare sus ca să coboare textul */
+    .board-wrap{
+      width: 420px;
+      height: 720px;
+      background: var(--board-green);
+      border-radius: 6px;
+      position: relative;
+      padding: 140px 50px 80px 50px;  /* AICI COBORĂM TEXTUL */
+      box-sizing: border-box;
+      color: var(--accent);
+    }
+
+    .quote {
+      font-size: 30px;
+      line-height: 1.18;
+      letter-spacing: -0.2px;
+      transition: opacity 300ms ease, transform 300ms ease;
+    }
+
+    .quote small {
+      display:block;
+      margin-top: 28px;
+      font-size: 18px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* buton refresh jos-dreapta */
+    .refresh-btn{
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--accent);
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor:pointer;
+      backdrop-filter: blur(4px);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .refresh-btn:hover{ background: rgba(255,255,255,0.12); }
+
+    .refresh-btn svg{ width:16px; height:16px; }
+
+    .fade-out{
+      opacity:0;
+      transform: translateY(8px);
+    }
+
+    @media (max-width:480px){
+      .board-wrap{ width: 320px; height: 560px; padding:120px 28px 60px 28px; }
+      .quote{ font-size:22px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="board-wrap">
+    <button class="refresh-btn" id="refreshBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0114.13-3.36L23 10"></path>
+        <path d="M20.49 15a9 9 0 01-14.13 3.36L1 14"></path>
+      </svg>
+      Refresh
+    </button>
+
+    <blockquote class="quote" id="quoteEl">
+      <p id="quoteText"></p>
+      <small id="quoteAuthor"></small>
+    </blockquote>
+  </div>
+
+  <script>
+    const quotes = [
+      { text: "How wonderful that we have met with a paradox. Now we have some hope of making progress.", author: "Niels Bohr" },
+      { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+      { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+      { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+      { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" }
+    ];
+
+    const quoteEl = document.getElementById('quoteEl');
+    const quoteText = document.getElementById('quoteText');
+    const quoteAuthor = document.getElementById('quoteAuthor');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    let lastIndex = -1;
+
+    function pickRandomIndex(){
+      let idx;
+      do { idx = Math.floor(Math.random()*quotes.length); }
+      while(idx === lastIndex);
+      lastIndex = idx;
+      return idx;
+    }
+
+    function showQuote(i){
+      const q = quotes[i];
+      quoteEl.classList.add("fade-out");
+      setTimeout(() => {
+        quoteText.textContent = q.text;
+        quoteAuthor.textContent = "— " + q.author;
+        quoteEl.classList.remove("fade-out");
+      }, 210);
+    }
+
+    showQuote(pickRandomIndex());
+    refreshBtn.onclick = () => showQuote(pickRandomIndex());
+  </script>
+</body>
+</html>
